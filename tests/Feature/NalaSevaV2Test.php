@@ -295,4 +295,57 @@ class NalaSevaV2Test extends TestCase
 
         QueueFacade::assertPushed(SendFcmNotificationJob::class);
     }
+
+    public function test_scheduler_commands_cancel_no_show_and_auto_expire_payments(): void
+    {
+        QueueFacade::fake();
+
+        $poly = Polyclinic::create(['code' => 'UMM', 'name' => 'Poli Umum']);
+        $docUser = $this->createUserWithRole('doctor');
+        $doctor = Doctor::create([
+            'user_id'        => $docUser->id,
+            'polyclinic_id'  => $poly->id,
+            'specialization' => 'Umum',
+            'license_number' => 'SIP-003',
+            'is_online'      => true,
+        ]);
+        $schedule = DoctorSchedule::create([
+            'doctor_id'   => $doctor->id,
+            'day_of_week' => 'Senin',
+            'start_time'  => '00:00',
+            'end_time'    => '23:59',
+        ]);
+        $patientUser = $this->createUserWithRole('patient');
+        $patient = Patient::create(['user_id' => $patientUser->id]);
+
+        // Payment pending > 24 jam lalu
+        $queue = Queue::create([
+            'patient_id'             => $patient->id,
+            'polyclinic_id'          => $poly->id,
+            'doctor_id'              => $doctor->id,
+            'doctor_schedule_id'     => $schedule->id,
+            'queue_number'           => 'UMM-001',
+            'date'                   => now()->toDateString(),
+            'status'                 => 'completed',
+        ]);
+
+        $payment = Payment::create([
+            'queue_id'           => $queue->id,
+            'transaction_number' => 'NS-PAY-OLD-001',
+            'registration_fee'   => 10000,
+            'medicine_fee'       => 0,
+            'total_amount'       => 10000,
+            'payment_method'     => 'transfer_bank',
+            'status'             => 'pending',
+        ]);
+        DB::table('payments')->where('id', $payment->id)->update([
+            'created_at' => now()->subHours(25),
+        ]);
+
+        $this->artisan('payments:auto-expire')->assertSuccessful();
+        $this->assertEquals('failed', $payment->fresh()->status);
+        QueueFacade::assertPushed(SendFcmNotificationJob::class);
+
+        $this->artisan('queues:cancel-no-show')->assertSuccessful();
+    }
 }

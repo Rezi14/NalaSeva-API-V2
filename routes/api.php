@@ -1,7 +1,10 @@
 <?php
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Api\ActivityLogController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\DashboardController;
+use App\Http\Controllers\Api\OpenApiController;
+use App\Http\Controllers\Api\ReportController;
 use App\Http\Controllers\Api\UserController;
 use App\Http\Controllers\Api\PolyclinicController;
 use App\Http\Controllers\Api\DoctorController;
@@ -23,6 +26,8 @@ Route::post('auth/register', [AuthController::class, 'register'])->middleware('t
 Route::post('auth/forgot-password/otp', [AuthController::class, 'requestPasswordResetOtp'])->middleware('throttle:auth');
 Route::post('auth/forgot-password', [AuthController::class, 'forgotPassword'])->middleware('throttle:auth');
 Route::get('puskesmas-profile', [PuskesmasProfileController::class, 'show']);
+Route::get('openapi.json', [OpenApiController::class, 'spec']);
+Route::post('payments/webhook', [PaymentController::class, 'webhook']);
 
 // --- Protected Routes ---
 Route::middleware('auth:sanctum')->group(function () {
@@ -92,6 +97,13 @@ Route::middleware('auth:sanctum')->group(function () {
         // Admin Settings
         Route::get('settings', [SettingController::class, 'index']);
         Route::put('settings', [SettingController::class, 'update']);
+
+        // Operational Reports & CSV Export
+        Route::get('reports/summary', [ReportController::class, 'summary']);
+        Route::get('reports/export', [ReportController::class, 'export']);
+
+        // Audit Trail / Activity Logs
+        Route::get('activity-logs', [ActivityLogController::class, 'index']);
     });
 
     // --- Doctor & Admin Authorized Mutators ---
@@ -146,14 +158,15 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('payments', [PaymentController::class, 'index']);
     Route::get('payments/{id}', [PaymentController::class, 'show']);
     Route::get('payments/{id}/proof-image', [PaymentController::class, 'getProofImage']);
+    Route::post('payments/{id}/qris', [PaymentController::class, 'generateQris']);
     Route::post('payments/{id}/upload-proof', [PaymentController::class, 'uploadProof'])->middleware('throttle:5,1');
 
-    // Medicines (Shared read-only)
-    Route::get('medicines', [MedicineController::class, 'index']);
-    Route::get('medicines/{id}', [MedicineController::class, 'show']);
-
-    // Pharmacy & Medicine Management (Admin & Pharmacist)
+    // Pharmacy & Medicine Management (Admin & Pharmacist) - placed before medicines/{id} for static subroutes
     Route::middleware('role:admin,pharmacist')->group(function () {
+        Route::get('medicines/low-stock', [MedicineController::class, 'lowStock']);
+        Route::get('medicines/{id}/stock-logs', [MedicineController::class, 'stockLogs']);
+        Route::post('medicines/{id}/restock', [MedicineController::class, 'restock']);
+
         Route::get('pharmacy/queues', [PharmacyController::class, 'index']);
         Route::post('pharmacy/queues/{id}/dispense', [PharmacyController::class, 'dispense']);
         Route::post('pharmacy/queues/{id}/call', [PharmacyController::class, 'callPatient']);
@@ -165,4 +178,8 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::delete('medicines/{id}', [MedicineController::class, 'destroy']);
         Route::post('medicines/{id}/restore', [MedicineController::class, 'restore']);
     });
+
+    // Medicines (Shared read-only)
+    Route::get('medicines', [MedicineController::class, 'index']);
+    Route::get('medicines/{id}', [MedicineController::class, 'show']);
 });

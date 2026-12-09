@@ -5,7 +5,11 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\PaymentResource;
 use App\Jobs\SendFcmNotificationJob;
+use App\Models\MedicineStockLog;
 use App\Models\Payment;
+use App\Models\Setting;
+use App\Models\User;
+use App\Services\ActivityLogService;
 use App\Traits\ApiResponse;
 use Exception;
 use Illuminate\Http\Request;
@@ -20,7 +24,6 @@ class PharmacyController extends Controller
         $query = Payment::with(['queue.polyclinic', 'queue.patient.user', 'examination.prescriptionItems.medicine'])
             ->where('status', 'paid');
 
-        // Default: hanya tampilkan yang belum diserahkan, kecuali dispensed=true
         if ($request->boolean('dispensed')) {
             $query->whereNotNull('dispensed_at');
         } else {
@@ -52,7 +55,7 @@ class PharmacyController extends Controller
     public function dispense(Request $request, $paymentId)
     {
         try {
-            return DB::transaction(function () use ($paymentId) {
+            return DB::transaction(function () use ($request, $paymentId) {
                 $payment = Payment::with(['examination.prescriptionItems.medicine', 'queue.patient.user'])->findOrFail($paymentId);
 
                 if ($payment->status !== 'paid') {
@@ -68,7 +71,6 @@ class PharmacyController extends Controller
                     return $this->errorResponse('Data resep obat tidak ditemukan.', 404);
                 }
 
-                // Validasi kecukupan stok obat
                 foreach ($examination->prescriptionItems as $item) {
                     $medicine = $item->medicine;
                     if ($medicine->stock < $item->quantity) {
@@ -76,14 +78,43 @@ class PharmacyController extends Controller
                     }
                 }
 
+                $lowStockThreshold = (int) Setting::getValue('low_stock_threshold', 10);
+                $lowStockMedicines = [];
+
                 foreach ($examination->prescriptionItems as $item) {
-                    $item->medicine->decrement('stock', $item->quantity);
+                    $medicine = $item->medicine;
+                    $before = (int) $medicine->stock;
+                    $medicine->decrement('stock', $item->quantity);
+                    $after = $before - (int) $item->quantity;
+
+                    MedicineStockLog::create([
+                        'medicine_id'     => $medicine->id,
+                        'user_id'         => $request->user()?->id,
+                        'payment_id'      => $payment->id,
+                        'type'            => 'out',
+                        'quantity_change' => -((int) $item->quantity),
+                        'stock_before'    => $before,
+                        'stock_after'     => $after,
+                        'notes'           => "Penyerahan resep transaksi {$payment->transaction_number}",
+                    ]);
+
+                    if ($after <= $lowStockThreshold) {
+                        $lowStockMedicines[] = "{$medicine->name} (sisa {$after} {$medicine->unit})";
+                    }
                 }
 
                 $payment->update([
                     'dispensed_at' => now(),
                 ]);
 
+                ActivityLogService::log(
+                    'pharmacy.dispense',
+                    "Menyerahkan resep obat untuk transaksi {$payment->transaction_number}",
+                    $payment,
+                    ['items_count' => $examination->prescriptionItems->count()]
+                );
+
+                // Notifikasi ke pasien
                 $patientToken = $payment->queue?->patient?->user?->fcm_token ?? null;
                 if ($patientToken) {
                     SendFcmNotificationJob::dispatch(
@@ -96,6 +127,23 @@ class PharmacyController extends Controller
                             'type' => 'prescription_updated',
                         ]
                     )->afterCommit();
+                }
+
+                // Low-stock alert ke admin & pharmacist jika ada obat menipis
+                if (!empty($lowStockMedicines)) {
+                    $staffTokens = User::whereIn('role', ['admin', 'pharmacist'])
+                        ->whereNotNull('fcm_token')
+                        ->pluck('fcm_token');
+
+                    $alertBody = 'Stok obat menipis: ' . implode(', ', $lowStockMedicines);
+                    foreach ($staffTokens as $token) {
+                        SendFcmNotificationJob::dispatch(
+                            $token,
+                            'Peringatan Stok Obat Menipis',
+                            $alertBody,
+                            ['type' => 'low_stock_alert']
+                        )->afterCommit();
+                    }
                 }
 
                 return $this->successResponse(new PaymentResource($payment), 'Resep obat berhasil diserahkan dan stok obat diperbarui.');

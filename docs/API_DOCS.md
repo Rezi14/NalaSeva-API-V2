@@ -1,9 +1,10 @@
-# Dokumentasi API — NalaSeva API
+# Dokumentasi API — NalaSeva API V2
 
-Dokumentasi lengkap REST API untuk sistem manajemen layanan & antrean Puskesmas **NalaSeva**.
+Dokumentasi lengkap REST API untuk sistem manajemen layanan & antrean Puskesmas **NalaSeva V2**.
 
-- **Base URL (Lokal / Herd):** `http://nalaseva-api.test/api`
-- **Koleksi Postman:** [`docs/NALASEVA-API.postman_collection.json`](./NALASEVA-API.postman_collection.json)
+- **Base URL (Lokal / Herd):** `http://nalaseva-api-v2.test/api`
+- **Swagger UI Interaktif:** `http://nalaseva-api-v2.test/docs/api` (spec JSON: `/api/openapi.json`)
+- **Koleksi Postman V2:** [`docs/NALASEVA-API.postman_collection.json`](./NALASEVA-API.postman_collection.json)
 
 ---
 
@@ -29,11 +30,27 @@ Authorization: Bearer <access_token>   # Khusus endpoint terproteksi
 }
 ```
 
-**Error (`400` / `401` / `403` / `404` / `422` / `500`):**
+**Sukses dengan Pagination (`200`):**
+```json
+{
+  "status": "success",
+  "message": "Pesan keberhasilan",
+  "data": [],
+  "meta": {
+    "current_page": 1,
+    "last_page": 5,
+    "per_page": 20,
+    "total": 95
+  }
+}
+```
+
+**Error (`400` / `401` / `403` / `404` / `422` / `429` / `500`):**
 ```json
 {
   "status": "error",
-  "message": "Pesan kesalahan"
+  "message": "Pesan kesalahan",
+  "errors": { "field": ["Detail error validasi (khusus 422)"] }
 }
 ```
 
@@ -282,10 +299,12 @@ Memverifikasi OTP dan mengganti password.
 
 | Method | Endpoint | Role | Keterangan |
 | :--- | :--- | :--- | :--- |
-| `GET` | `/payments` | Semua | Daftar tagihan pembayaran (`patient` hanya melihat tagihannya sendiri) |
+| `GET` | `/payments` | Semua | Daftar tagihan pembayaran (filter: `status`, `date_from`, `date_to`, `page`, `per_page`; `patient` hanya melihat tagihannya sendiri) |
 | `GET` | `/payments/{id}` | Semua | Detail pembayaran beserta rincian obat |
 | `POST` | `/payments/{id}/upload-proof` | Semua | `multipart/form-data` dengan field `payment_proof` (`jpeg`/`png`/`jpg`, maks 2MB). Status berubah menjadi `waiting_verification` (`throttle:5,1`). |
-| `GET` | `/payments/{id}/proof-image` | Publik | Mengembalikan gambar bukti pembayaran langsung (`Content-Type: image/*`) |
+| `GET` | `/payments/{id}/proof-image` | `admin`, `pharmacist`, pemilik | Mengembalikan gambar bukti pembayaran langsung (`Content-Type: image/*`), memerlukan Bearer Token |
+| `POST` | `/payments/{id}/qris` | `admin`, pemilik | Membuat kode QRIS (`qris_payload`, `gateway_reference`, `qris_expires_at`) dan mengatur `payment_method = qris` |
+| `POST` | `/payments/webhook` | Payment Gateway (HMAC) | Webhook otomatis pelunasan QRIS. Wajib menyertakan header `X-Callback-Signature` (HMAC-SHA256 dari raw JSON body menggunakan `PAYMENT_GATEWAY_WEBHOOK_SECRET`). Body: `{ "transaction_number": "...", "status": "paid" \| "failed" }` |
 | `POST` | `/payments/{id}/verify` | `admin` | Body: `{ "status": "paid" \| "failed" }`. Jika `paid`, mengirim notifikasi FCM ke pasien. |
 | `POST` | `/payments/{id}/cash-pay` | `admin` | Mencatat pembayaran tunai langsung sebagai `paid` dan mengirim notifikasi FCM ke pasien. |
 
@@ -301,11 +320,25 @@ Memverifikasi OTP dan mengganti password.
 | `POST` | `/medicines` | `admin`, `pharmacist` | Body: `name` (unik), `stock` (integer ≥ 0), `unit`, `price` (numeric ≥ 0) |
 | `PUT/PATCH` | `/medicines/{id}` | `admin`, `pharmacist` | Perbarui data/stok obat |
 | `DELETE` | `/medicines/{id}` | `admin`, `pharmacist` | Soft delete obat |
+| `GET` | `/medicines/low-stock` | `admin`, `pharmacist` | Daftar obat dengan stok ≤ `low_stock_threshold` (query opsional: `threshold`) |
+| `POST` | `/medicines/{id}/restock` | `admin`, `pharmacist` | Tambah stok obat (`quantity` integer ≥ 1, `notes` opsional) & catat ke `medicine_stock_logs` |
+| `GET` | `/medicines/{id}/stock-logs` | `admin`, `pharmacist` | Riwayat mutasi stok obat (`in`, `out`, `adjustment`) ber-pagination |
 | `POST` | `/medicines/{id}/restore` | `admin`, `pharmacist` | Pulihkan obat |
 
 ### Pharmacy (Loket Apotek)
 | Method | Endpoint | Role | Keterangan |
 | :--- | :--- | :--- | :--- |
-| `GET` | `/pharmacy/queues` | `admin`, `pharmacist` | Daftar resep dari pembayaran berstatus `paid` yang belum diserahkan (`dispensed_at = null`) |
+| `GET` | `/pharmacy/queues` | `admin`, `pharmacist` | Daftar resep dari pembayaran `paid` (filter opsional: `date`, `dispensed=true\|false`, `page`, `per_page`) |
 | `POST` | `/pharmacy/queues/{id}/call` | `admin`, `pharmacist` | Memanggil pasien ke loket apotek via notifikasi FCM (`{id}` = `payment_id`) |
-| `POST` | `/pharmacy/queues/{id}/dispense` | `admin`, `pharmacist` | Menyerahkan obat, memvalidasi & mengurangi stok obat otomatis, mengisi `dispensed_at`, dan mengirim notifikasi FCM (`{id}` = `payment_id`) |
+| `POST` | `/pharmacy/queues/{id}/dispense` | `admin`, `pharmacist` | Menyerahkan obat, mengurangi stok otomatis, mencatat stock log `out`, mengirim *low-stock alert* ke staf jika stok menipis, dan mengirim notifikasi FCM ke pasien |
+
+---
+
+## 12. Laporan, Audit Trail & OpenAPI *(V2 / P3)*
+
+| Method | Endpoint | Role | Keterangan |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/reports/summary` | `admin` | Rekap operasional berdasarkan `date_from` & `date_to` (kunjungan per status/poli/dokter, pendapatan per metode bayar, dan top 10 obat) |
+| `GET` | `/reports/export` | `admin` | Unduh laporan CSV. Query wajib: `type=queues\|payments\|medicines`; opsional: `date_from`, `date_to` |
+| `GET` | `/activity-logs` | `admin` | Audit trail aksi sensitif sistem. Filter opsional: `action`, `user_id`, `date_from`, `date_to`, `page`, `per_page` |
+| `GET` | `/openapi.json` | Publik | Spesifikasi OpenAPI 3.0.3 JSON (tampilan Swagger UI interaktif tersedia di `GET /docs/api`) |

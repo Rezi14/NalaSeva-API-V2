@@ -24,6 +24,11 @@
       "key": "token",
       "value": "",
       "type": "string"
+    },
+    {
+      "key": "webhook_secret",
+      "value": "nalaseva-dev-webhook-secret",
+      "type": "string"
     }
   ],
   "item": [
@@ -1073,7 +1078,18 @@
             "header": [
               { "key": "Accept", "value": "application/json" }
             ],
-            "url": "{{base_url}}/payments"
+            "url": {
+              "raw": "{{base_url}}/payments?status=pending&date_from=2026-12-01&date_to=2026-12-31&page=1&per_page=20",
+              "host": ["{{base_url}}"],
+              "path": ["payments"],
+              "query": [
+                { "key": "status", "value": "pending", "disabled": true },
+                { "key": "date_from", "value": "2026-12-01", "disabled": true },
+                { "key": "date_to", "value": "2026-12-31", "disabled": true },
+                { "key": "page", "value": "1", "disabled": true },
+                { "key": "per_page", "value": "20", "disabled": true }
+              ]
+            }
           }
         },
         {
@@ -1144,6 +1160,48 @@
             ],
             "url": "{{base_url}}/payments/1/cash-pay",
             "description": "Mencatat pembayaran tunai langsung sebagai lunas (`paid`) dan mengirim notifikasi FCM ke pasien."
+          }
+        },
+        {
+          "name": "Generate QRIS Payment",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": "{{base_url}}/payments/1/qris",
+            "description": "Membuat kode QRIS dinamis (`qris_payload`, `gateway_reference`, `qris_expires_at`) dan mengubah `payment_method` menjadi `qris`."
+          }
+        },
+        {
+          "name": "Payment Gateway Webhook (HMAC Auto-Signed)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const secret = pm.collectionVariables.get('webhook_secret') || 'nalaseva-dev-webhook-secret';",
+                  "const rawBody = pm.request.body.raw || '';",
+                  "const signature = CryptoJS.HmacSHA256(rawBody, secret).toString(CryptoJS.enc.Hex);",
+                  "pm.request.headers.upsert({ key: 'X-Callback-Signature', value: signature });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"transaction_number\": \"NS-PAY-20261210-XXXXXX\",\n  \"status\": \"paid\"\n}"
+            },
+            "url": "{{base_url}}/payments/webhook",
+            "description": "Simulasi callback webhook payment gateway. Pre-request script otomatis menghitung header `X-Callback-Signature` (HMAC-SHA256) menggunakan variabel `{{webhook_secret}}`."
           }
         }
       ]
@@ -1231,14 +1289,75 @@
           }
         },
         {
+          "name": "List Low-Stock Medicines (Admin, Pharmacist)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/medicines/low-stock?threshold=10",
+              "host": ["{{base_url}}"],
+              "path": ["medicines", "low-stock"],
+              "query": [
+                { "key": "threshold", "value": "10", "disabled": true }
+              ]
+            },
+            "description": "Daftar obat dengan stok menipis (<= `low_stock_threshold`)."
+          }
+        },
+        {
+          "name": "Restock Medicine (Admin, Pharmacist)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"quantity\": 50,\n  \"notes\": \"Pengadaan stok bulanan\"\n}"
+            },
+            "url": "{{base_url}}/medicines/1/restock",
+            "description": "Menambah stok obat dan otomatis mencatat log mutasi tipe `in` di `medicine_stock_logs`."
+          }
+        },
+        {
+          "name": "Get Medicine Stock Logs (Admin, Pharmacist)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/medicines/1/stock-logs?page=1&per_page=20",
+              "host": ["{{base_url}}"],
+              "path": ["medicines", "1", "stock-logs"],
+              "query": [
+                { "key": "page", "value": "1", "disabled": true },
+                { "key": "per_page", "value": "20", "disabled": true }
+              ]
+            },
+            "description": "Riwayat mutasi stok (in, out, adjustment) untuk obat tertentu."
+          }
+        },
+        {
           "name": "List Pharmacy Queues (Admin, Pharmacist)",
           "request": {
             "method": "GET",
             "header": [
               { "key": "Accept", "value": "application/json" }
             ],
-            "url": "{{base_url}}/pharmacy/queues",
-            "description": "Menampilkan daftar resep dari pemeriksaan yang pembayarannya sudah `paid` dan belum diserahkan."
+            "url": {
+              "raw": "{{base_url}}/pharmacy/queues?date=2026-12-10&dispensed=false",
+              "host": ["{{base_url}}"],
+              "path": ["pharmacy", "queues"],
+              "query": [
+                { "key": "date", "value": "2026-12-10", "disabled": true },
+                { "key": "dispensed", "value": "false", "disabled": true }
+              ]
+            },
+            "description": "Menampilkan daftar resep dari pemeriksaan yang pembayarannya sudah `paid`. Gunakan `dispensed=true` untuk melihat riwayat obat yang sudah diserahkan."
           }
         },
         {
@@ -1260,7 +1379,86 @@
               { "key": "Accept", "value": "application/json" }
             ],
             "url": "{{base_url}}/pharmacy/queues/1/dispense",
-            "description": "Menyerahkan obat resep ke pasien, mengurangi stok obat otomatis, menandai `dispensed_at`, dan mengirim notifikasi FCM. Parameter `{id}` adalah `payment_id`."
+            "description": "Menyerahkan obat resep ke pasien, mengurangi stok obat otomatis, mencatat stock log `out`, mengirim low-stock alert bila perlu, dan mengirim notifikasi FCM. Parameter `{id}` adalah `payment_id`."
+          }
+        }
+      ]
+    },
+    {
+      "name": "12. Reports, Audit Trail & OpenAPI",
+      "item": [
+        {
+          "name": "Get Operational Summary Report (Admin)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/reports/summary?date_from=2026-12-01&date_to=2026-12-31",
+              "host": ["{{base_url}}"],
+              "path": ["reports", "summary"],
+              "query": [
+                { "key": "date_from", "value": "2026-12-01" },
+                { "key": "date_to", "value": "2026-12-31" }
+              ]
+            },
+            "description": "Rekap operasional Puskesmas: kunjungan per status/poli/dokter, pendapatan per metode bayar, dan top 10 obat paling sering diresepkan."
+          }
+        },
+        {
+          "name": "Export Operational Report CSV (Admin)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "text/csv" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/reports/export?type=payments&date_from=2026-12-01&date_to=2026-12-31",
+              "host": ["{{base_url}}"],
+              "path": ["reports", "export"],
+              "query": [
+                { "key": "type", "value": "payments", "description": "Pilihan: queues | payments | medicines" },
+                { "key": "date_from", "value": "2026-12-01" },
+                { "key": "date_to", "value": "2026-12-31" }
+              ]
+            },
+            "description": "Mengunduh laporan dalam format CSV (`queues`, `payments`, atau `medicines`)."
+          }
+        },
+        {
+          "name": "List Activity Logs / Audit Trail (Admin)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/activity-logs?action=payment&page=1&per_page=20",
+              "host": ["{{base_url}}"],
+              "path": ["activity-logs"],
+              "query": [
+                { "key": "action", "value": "payment", "disabled": true },
+                { "key": "user_id", "value": "1", "disabled": true },
+                { "key": "date_from", "value": "2026-12-01", "disabled": true },
+                { "key": "date_to", "value": "2026-12-31", "disabled": true },
+                { "key": "page", "value": "1", "disabled": true },
+                { "key": "per_page", "value": "20", "disabled": true }
+              ]
+            },
+            "description": "Menampilkan riwayat audit trail seluruh aksi sensitif sistem."
+          }
+        },
+        {
+          "name": "Get OpenAPI 3.0 Spec (Public)",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": "{{base_url}}/openapi.json",
+            "description": "Spesifikasi OpenAPI 3.0.3 JSON (dipakai oleh Swagger UI di `http://nalaseva-api-v2.test/docs/api`)."
           }
         }
       ]

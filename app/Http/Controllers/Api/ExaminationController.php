@@ -14,6 +14,7 @@ use App\Models\Payment;
 use App\Models\PrescriptionItem;
 use App\Models\Queue;
 use App\Models\Setting;
+use App\Services\ActivityLogService;
 use App\Traits\ApiResponse;
 use Exception;
 use Illuminate\Http\Request;
@@ -284,6 +285,7 @@ class ExaminationController extends Controller
             }
 
             Examination::softDeleteData($id);
+            ActivityLogService::log('examination.delete', "Menghapus rekam medis #{$id}", $examination);
             return $this->successResponse(null, 'Data pemeriksaan berhasil dihapus');
         } catch (Exception $e) {
             return $this->errorResponse('Gagal menghapus, data pemeriksaan tidak ditemukan', 404);
@@ -294,6 +296,7 @@ class ExaminationController extends Controller
     {
         try {
             Examination::restoreData($id);
+            ActivityLogService::log('examination.restore', "Memulihkan rekam medis #{$id}");
             return $this->successResponse(null, 'Data pemeriksaan berhasil dikembalikan');
         } catch (Exception $e) {
             return $this->errorResponse('Gagal mengembalikan, data tidak ditemukan di tempat sampah', 404);

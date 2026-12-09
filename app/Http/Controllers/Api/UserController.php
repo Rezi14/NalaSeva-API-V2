@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Services\ActivityLogService;
 use App\Traits\ApiResponse;
 use App\Http\Requests\StoreUserRequest;
 use App\Http\Requests\UpdateUserRequest;
@@ -87,6 +88,7 @@ class UserController extends Controller
             }
 
             $targetUser->delete(); // This triggers soft delete and the booted() cascade events
+            ActivityLogService::log('user.delete', "Menghapus akun user {$targetUser->email}", $targetUser);
             return $this->successResponse(null, 'User berhasil dihapus');
         } catch (Exception $e) {
             return $this->errorResponse('Gagal menghapus, data user tidak ditemukan', 404);
@@ -96,6 +98,7 @@ class UserController extends Controller
     public function restore($id) {
         try {
             User::restoreData($id);
+            ActivityLogService::log('user.restore', "Memulihkan akun user #{$id}");
             return $this->successResponse(null, 'Data user berhasil dikembalikan');
         } catch (Exception $e) {
             return $this->errorResponse('Gagal mengembalikan, data tidak ditemukan di tempat sampah', 404);

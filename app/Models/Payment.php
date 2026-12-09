@@ -18,6 +18,9 @@ class Payment extends Model
         'total_amount',
         'payment_method',
         'payment_proof',
+        'qris_payload',
+        'qris_expires_at',
+        'gateway_reference',
         'status',
         'paid_at',
         'dispensed_at',
@@ -29,6 +32,7 @@ class Payment extends Model
         'total_amount' => 'decimal:2',
         'paid_at' => 'datetime',
         'dispensed_at' => 'datetime',
+        'qris_expires_at' => 'datetime',
     ];
 
     public function queue()

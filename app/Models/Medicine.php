@@ -15,4 +15,9 @@ class Medicine extends Model
     {
         return $this->hasMany(PrescriptionItem::class);
     }
+
+    public function stockLogs()
+    {
+        return $this->hasMany(MedicineStockLog::class);
+    }
 }
