@@ -1,0 +1,1269 @@
+{
+  "info": {
+    "name": "NalaSeva API V2",
+    "description": "Koleksi REST API lengkap untuk sistem manajemen layanan & antrean Puskesmas NalaSeva (Laravel 13 + Sanctum).\n\nCara pakai cepat:\n1. Pastikan variabel `base_url` sesuai server Anda (default: `http://nalaseva-api.test/api`).\n2. Jalankan salah satu request Login di folder **01. Auth & Profile**.\n3. Token Bearer otomatis tersimpan ke variabel `{{token}}` dan langsung dipakai di seluruh endpoint terproteksi.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://nalaseva-api-v2.test/api",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "01. Auth & Profile",
+      "item": [
+        {
+          "name": "Login (Admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res && res.data && res.data.access_token) {",
+                  "    pm.collectionVariables.set('token', res.data.access_token);",
+                  "    console.log('Token Sanctum berhasil disimpan ke {{token}}');",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@admin.com\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": "{{base_url}}/auth/login",
+            "description": "Login menggunakan akun Admin seeder. Token otomatis tersimpan ke variabel `{{token}}`."
+          }
+        },
+        {
+          "name": "Login (Doctor)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res && res.data && res.data.access_token) {",
+                  "    pm.collectionVariables.set('token', res.data.access_token);",
+                  "    console.log('Token Sanctum berhasil disimpan ke {{token}}');",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"dr.andi@dokter.com\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": "{{base_url}}/auth/login",
+            "description": "Login menggunakan akun Dokter seeder. Token otomatis tersimpan ke variabel `{{token}}`."
+          }
+        },
+        {
+          "name": "Login (Pharmacist)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res && res.data && res.data.access_token) {",
+                  "    pm.collectionVariables.set('token', res.data.access_token);",
+                  "    console.log('Token Sanctum berhasil disimpan ke {{token}}');",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"apoteker@apoteker.com\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": "{{base_url}}/auth/login",
+            "description": "Login menggunakan akun Apoteker seeder. Token otomatis tersimpan ke variabel `{{token}}`."
+          }
+        },
+        {
+          "name": "Register (Patient)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res && res.data && res.data.access_token) {",
+                  "    pm.collectionVariables.set('token', res.data.access_token);",
+                  "    console.log('Token Sanctum berhasil disimpan ke {{token}}');",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Budi Pasien\",\n  \"email\": \"budi.pasien@example.com\",\n  \"password\": \"password123\",\n  \"national_id\": \"1571010101950001\",\n  \"phone_number\": \"081234567899\",\n  \"gender\": \"Laki-laki\",\n  \"birth_date\": \"1995-01-01\",\n  \"address\": \"Jl. Merdeka No. 10, Kota Jambi\"\n}"
+            },
+            "url": "{{base_url}}/auth/register",
+            "description": "Registrasi akun pasien baru. Token otomatis tersimpan ke variabel `{{token}}`."
+          }
+        },
+        {
+          "name": "Request Password Reset OTP",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"budi.pasien@example.com\",\n  \"national_id\": \"1571010101950001\"\n}"
+            },
+            "url": "{{base_url}}/auth/forgot-password/otp",
+            "description": "Meminta kode OTP 6 digit untuk reset password. Di environment lokal, kode OTP juga muncul di field `data.otp_code_testing`."
+          }
+        },
+        {
+          "name": "Forgot Password (Verify OTP & Reset)",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"budi.pasien@example.com\",\n  \"national_id\": \"1571010101950001\",\n  \"otp_code\": \"123456\",\n  \"new_password\": \"newpassword123\"\n}"
+            },
+            "url": "{{base_url}}/auth/forgot-password",
+            "description": "Reset password dengan OTP yang sudah diterima."
+          }
+        },
+        {
+          "name": "Get Profile",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": "{{base_url}}/auth/profile",
+            "description": "Mengambil data profil pengguna yang sedang login beserta relasi patient/doctor."
+          }
+        },
+        {
+          "name": "Update Profile",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Budi Pasien Updated\",\n  \"phone\": \"081234567888\",\n  \"address\": \"Jl. Sudirman No. 20, Kota Jambi\",\n  \"gender\": \"Laki-laki\",\n  \"birth_date\": \"1995-01-01\"\n}"
+            },
+            "url": "{{base_url}}/auth/update-profile",
+            "description": "Memperbarui profil akun yang sedang login (mendukung POST, PUT, dan PATCH)."
+          }
+        },
+        {
+          "name": "Update FCM Token",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fcm_token\": \"sample-firebase-device-token-xyz\"\n}"
+            },
+            "url": "{{base_url}}/auth/fcm-token",
+            "description": "Menyimpan atau memperbarui token FCM perangkat untuk push notification."
+          }
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": "{{base_url}}/auth/logout",
+            "description": "Menghapus token Sanctum aktif (logout)."
+          }
+        }
+      ]
+    },
+    {
+      "name": "02. Dashboard, Profile & Settings",
+      "item": [
+        {
+          "name": "Get Dashboard Stats (Admin, Doctor)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": "{{base_url}}/dashboard-stats",
+            "description": "Mengambil ringkasan statistik dashboard (khusus role admin & doctor)."
+          }
+        },
+        {
+          "name": "Get Puskesmas Profile (Public)",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": "{{base_url}}/puskesmas-profile",
+            "description": "Mengambil informasi profil Puskesmas (endpoint publik)."
+          }
+        },
+        {
+          "name": "Update Puskesmas Profile (Admin)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Puskesmas NalaSeva\",\n  \"address\": \"Jl. Kesehatan No. 1, Kota Jambi\",\n  \"phone\": \"0741-123456\",\n  \"email\": \"info@nalaseva.id\",\n  \"logo_url\": null,\n  \"latitude\": -1.6101229,\n  \"longitude\": 103.6131203\n}"
+            },
+            "url": "{{base_url}}/puskesmas-profile",
+            "description": "Memperbarui profil Puskesmas (khusus admin)."
+          }
+        },
+        {
+          "name": "Get Settings (Admin)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": "{{base_url}}/settings",
+            "description": "Mengambil pengaturan Puskesmas seperti `registration_fee` dan `slot_duration_minutes`."
+          }
+        },
+        {
+          "name": "Update Settings (Admin)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"registration_fee\": 15000,\n  \"slot_duration_minutes\": 15\n}"
+            },
+            "url": "{{base_url}}/settings",
+            "description": "Memperbarui biaya pendaftaran dan durasi slot pemeriksaan (1-120 menit)."
+          }
+        }
+      ]
+    },
+    {
+      "name": "03. Users (Admin)",
+      "item": [
+        {
+          "name": "List Users",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/users?page=1&per_page=20",
+              "host": ["{{base_url}}"],
+              "path": ["users"],
+              "query": [
+                { "key": "page", "value": "1", "disabled": true },
+                { "key": "per_page", "value": "20", "disabled": true }
+              ]
+            },
+            "description": "Daftar seluruh pengguna (khusus admin). Mendukung pagination opsional."
+          }
+        },
+        {
+          "name": "Get User Detail",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": "{{base_url}}/users/1"
+          }
+        },
+        {
+          "name": "Create User",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"User Baru\",\n  \"email\": \"user.baru@example.com\",\n  \"password\": \"password123\",\n  \"role\": \"patient\",\n  \"phone\": \"081234567800\",\n  \"address\": \"Jl. Melati No. 5\",\n  \"national_id\": \"1571010101990001\",\n  \"gender\": \"Perempuan\",\n  \"birth_date\": \"1999-01-01\"\n}"
+            },
+            "url": "{{base_url}}/users",
+            "description": "Membuat user baru (`role`: `doctor` atau `patient`)."
+          }
+        },
+        {
+          "name": "Update User",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"User Updated\",\n  \"phone\": \"081299998888\"\n}"
+            },
+            "url": "{{base_url}}/users/1"
+          }
+        },
+        {
+          "name": "Delete User (Soft Delete)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": "{{base_url}}/users/1"
+          }
+        },
+        {
+          "name": "Restore User",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": "{{base_url}}/users/1/restore"
+          }
+        }
+      ]
+    },
+    {
+      "name": "04. Polyclinics",
+      "item": [
+        {
+          "name": "List Polyclinics",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": "{{base_url}}/polyclinics"
+          }
+        },
+        {
+          "name": "Get Polyclinic Detail",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": "{{base_url}}/polyclinics/1"
+          }
+        },
+        {
+          "name": "Create Polyclinic (Admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"MATA1\",\n  \"name\": \"Poli Mata\",\n  \"description\": \"Layanan pemeriksaan kesehatan mata\"\n}"
+            },
+            "url": "{{base_url}}/polyclinics",
+            "description": "`code` maksimal 5 karakter huruf kapital/angka (`A-Z0-9`)."
+          }
+        },
+        {
+          "name": "Update Polyclinic (Admin)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Poli Umum & Konsultasi\",\n  \"description\": \"Pelayanan kesehatan umum\"\n}"
+            },
+            "url": "{{base_url}}/polyclinics/1"
+          }
+        },
+        {
+          "name": "Delete Polyclinic (Admin)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": "{{base_url}}/polyclinics/1"
+          }
+        },
+        {
+          "name": "Restore Polyclinic (Admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": "{{base_url}}/polyclinics/1/restore"
+          }
+        }
+      ]
+    },
+    {
+      "name": "05. Doctors & Schedules",
+      "item": [
+        {
+          "name": "List Doctors",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": "{{base_url}}/doctors"
+          }
+        },
+        {
+          "name": "Get Doctor Detail",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": "{{base_url}}/doctors/1"
+          }
+        },
+        {
+          "name": "Create Doctor (Admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"dr. Ahmad Fauzi\",\n  \"email\": \"dr.ahmad@dokter.com\",\n  \"password\": \"password123\",\n  \"polyclinic_id\": 1,\n  \"specialization\": \"Dokter Umum\",\n  \"license_number\": \"SIP.999/UMUM/2025\",\n  \"national_id\": \"3601020304050099\",\n  \"gender\": \"Laki-laki\",\n  \"birth_date\": \"1987-06-15\",\n  \"phone\": \"081234567895\",\n  \"address\": \"Jl. Kenanga No. 10, Kota Jambi\"\n}"
+            },
+            "url": "{{base_url}}/doctors"
+          }
+        },
+        {
+          "name": "Update Doctor (Admin)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"specialization\": \"Dokter Umum Senior\",\n  \"phone\": \"081234567896\"\n}"
+            },
+            "url": "{{base_url}}/doctors/1"
+          }
+        },
+        {
+          "name": "Delete Doctor (Admin)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": "{{base_url}}/doctors/1"
+          }
+        },
+        {
+          "name": "Restore Doctor (Admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": "{{base_url}}/doctors/1/restore"
+          }
+        },
+        {
+          "name": "Update My Online Status (Doctor)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"is_online\": false\n}"
+            },
+            "url": "{{base_url}}/doctors/me/status",
+            "description": "Khusus role `doctor`. Jika diset `false`, sistem mengirim notifikasi FCM ke admin bahwa dokter sedang istirahat."
+          }
+        },
+        {
+          "name": "List Doctor Schedules",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/doctor-schedules?polyclinic_id=1&date=2026-12-10",
+              "host": ["{{base_url}}"],
+              "path": ["doctor-schedules"],
+              "query": [
+                { "key": "polyclinic_id", "value": "1", "disabled": true },
+                { "key": "date", "value": "2026-12-10", "disabled": true }
+              ]
+            },
+            "description": "Mendukung filter opsional `polyclinic_id` dan `date` (YYYY-MM-DD)."
+          }
+        },
+        {
+          "name": "Get Doctor Schedule Detail",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": "{{base_url}}/doctor-schedules/1"
+          }
+        },
+        {
+          "name": "Create Doctor Schedule (Admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"doctor_id\": 1,\n  \"day_of_week\": \"Senin\",\n  \"start_time\": \"08:00\",\n  \"end_time\": \"12:00\"\n}"
+            },
+            "url": "{{base_url}}/doctor-schedules"
+          }
+        },
+        {
+          "name": "Update Doctor Schedule (Admin)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"start_time\": \"09:00\",\n  \"end_time\": \"13:00\"\n}"
+            },
+            "url": "{{base_url}}/doctor-schedules/1"
+          }
+        },
+        {
+          "name": "Delete Doctor Schedule (Admin)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": "{{base_url}}/doctor-schedules/1"
+          }
+        },
+        {
+          "name": "Restore Doctor Schedule (Admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": "{{base_url}}/doctor-schedules/1/restore"
+          }
+        }
+      ]
+    },
+    {
+      "name": "06. Clinic Holidays & Doctor Leaves",
+      "item": [
+        {
+          "name": "List Clinic Holidays",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": "{{base_url}}/clinic-holidays"
+          }
+        },
+        {
+          "name": "Get Clinic Holiday Detail",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": "{{base_url}}/clinic-holidays/1"
+          }
+        },
+        {
+          "name": "Create Clinic Holiday (Admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"holiday_date\": \"2026-12-25\",\n  \"description\": \"Hari Raya Natal\"\n}"
+            },
+            "url": "{{base_url}}/clinic-holidays"
+          }
+        },
+        {
+          "name": "Update Clinic Holiday (Admin)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"description\": \"Libur Nasional Natal\"\n}"
+            },
+            "url": "{{base_url}}/clinic-holidays/1"
+          }
+        },
+        {
+          "name": "Delete Clinic Holiday (Admin)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": "{{base_url}}/clinic-holidays/1"
+          }
+        },
+        {
+          "name": "List Doctor Leaves",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/doctor-leaves?doctor_id=1",
+              "host": ["{{base_url}}"],
+              "path": ["doctor-leaves"],
+              "query": [
+                { "key": "doctor_id", "value": "1", "disabled": true }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Doctor Leave Detail",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": "{{base_url}}/doctor-leaves/1"
+          }
+        },
+        {
+          "name": "Create Doctor Leave (Admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"doctor_id\": 1,\n  \"leave_date\": \"2026-12-15\",\n  \"reason\": \"Mengikuti seminar medis\"\n}"
+            },
+            "url": "{{base_url}}/doctor-leaves"
+          }
+        },
+        {
+          "name": "Update Doctor Leave (Admin)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Cuti tahunan\"\n}"
+            },
+            "url": "{{base_url}}/doctor-leaves/1"
+          }
+        },
+        {
+          "name": "Delete Doctor Leave (Admin)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": "{{base_url}}/doctor-leaves/1"
+          }
+        }
+      ]
+    },
+    {
+      "name": "07. Patients",
+      "item": [
+        {
+          "name": "List Patients",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": "{{base_url}}/patients"
+          }
+        },
+        {
+          "name": "Get Patient Detail",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": "{{base_url}}/patients/1"
+          }
+        },
+        {
+          "name": "Create Patient (Admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Siti Pasien\",\n  \"email\": \"siti.pasien@example.com\",\n  \"password\": \"password123\",\n  \"national_id\": \"1571010101900002\",\n  \"gender\": \"Perempuan\",\n  \"birth_date\": \"1990-05-20\",\n  \"phone\": \"081234567811\",\n  \"address\": \"Jl. Gatot Subroto No. 15\"\n}"
+            },
+            "url": "{{base_url}}/patients"
+          }
+        },
+        {
+          "name": "Update Patient",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Siti Pasien Updated\",\n  \"phone\": \"081234567822\",\n  \"address\": \"Jl. Gatot Subroto No. 18\"\n}"
+            },
+            "url": "{{base_url}}/patients/1"
+          }
+        },
+        {
+          "name": "Delete Patient (Admin)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": "{{base_url}}/patients/1"
+          }
+        },
+        {
+          "name": "Restore Patient (Admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": "{{base_url}}/patients/1/restore"
+          }
+        }
+      ]
+    },
+    {
+      "name": "08. Queues (Antrean)",
+      "item": [
+        {
+          "name": "List Queues",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/queues?page=1&per_page=20",
+              "host": ["{{base_url}}"],
+              "path": ["queues"],
+              "query": [
+                { "key": "page", "value": "1", "disabled": true },
+                { "key": "per_page", "value": "20", "disabled": true }
+              ]
+            },
+            "description": "Otomatis difilter berdasarkan role (`patient` hanya melihat antrean sendiri, `doctor` hanya antrean dokternya, `admin` melihat semua)."
+          }
+        },
+        {
+          "name": "Get Queue Detail",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": "{{base_url}}/queues/1"
+          }
+        },
+        {
+          "name": "Book Queue (Daftar Antrean)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patient_id\": 1,\n  \"polyclinic_id\": 1,\n  \"doctor_id\": 1,\n  \"doctor_schedule_id\": 1,\n  \"date\": \"2026-12-10\"\n}"
+            },
+            "url": "{{base_url}}/queues",
+            "description": "Rate limit 5 request/menit. Berlaku untuk H-7 s.d. hari ini. Lansia usia >= 60 tahun otomatis mendapat status prioritas."
+          }
+        },
+        {
+          "name": "Update Queue Status (Admin, Doctor)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"examining\"\n}"
+            },
+            "url": "{{base_url}}/queues/1",
+            "description": "Nilai `status`: `booked`, `waiting`, `examining`, `completed`, `cancelled`."
+          }
+        },
+        {
+          "name": "Check-In Queue (Admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Pasien hadir di loket\"\n}"
+            },
+            "url": "{{base_url}}/queues/1/checkin"
+          }
+        },
+        {
+          "name": "Skip Queue (Admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": "{{base_url}}/queues/1/skip"
+          }
+        },
+        {
+          "name": "Recall Queue (Admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": "{{base_url}}/queues/1/recall"
+          }
+        },
+        {
+          "name": "Cancel / Delete Queue",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": "{{base_url}}/queues/1"
+          }
+        },
+        {
+          "name": "Restore Queue (Admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": "{{base_url}}/queues/1/restore"
+          }
+        }
+      ]
+    },
+    {
+      "name": "09. Examinations (Pemeriksaan & Resep)",
+      "item": [
+        {
+          "name": "List Examinations",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/examinations?patient_user_id=1&page=1&per_page=20",
+              "host": ["{{base_url}}"],
+              "path": ["examinations"],
+              "query": [
+                { "key": "patient_user_id", "value": "1", "disabled": true },
+                { "key": "page", "value": "1", "disabled": true },
+                { "key": "per_page", "value": "20", "disabled": true }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Examination Detail",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": "{{base_url}}/examinations/1"
+          }
+        },
+        {
+          "name": "Create Examination & Prescription (Admin, Doctor)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"queue_id\": 1,\n  \"complaint\": \"Demam dan sakit kepala sejak 2 hari lalu\",\n  \"diagnosis\": \"ISPA ringan\",\n  \"treatment\": \"Istirahat cukup dan konsumsi obat teratur\",\n  \"prescription_items\": [\n    {\n      \"medicine_id\": 1,\n      \"quantity\": 2,\n      \"instruction\": \"3x1 sesudah makan\"\n    }\n  ]\n}"
+            },
+            "url": "{{base_url}}/examinations",
+            "description": "Mencatat pemeriksaan dokter sekaligus resep obat (otomatis membuat tagihan pembayaran)."
+          }
+        },
+        {
+          "name": "Update Examination (Admin, Doctor)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"diagnosis\": \"ISPA ringan (observasi)\",\n  \"treatment\": \"Istirahat cukup, perbanyak minum air putih\"\n}"
+            },
+            "url": "{{base_url}}/examinations/1"
+          }
+        },
+        {
+          "name": "Delete Examination (Admin, Doctor)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": "{{base_url}}/examinations/1"
+          }
+        },
+        {
+          "name": "Restore Examination (Admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": "{{base_url}}/examinations/1/restore"
+          }
+        }
+      ]
+    },
+    {
+      "name": "10. Payments (Pembayaran)",
+      "item": [
+        {
+          "name": "List Payments",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": "{{base_url}}/payments"
+          }
+        },
+        {
+          "name": "Get Payment Detail",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": "{{base_url}}/payments/1"
+          }
+        },
+        {
+          "name": "Upload Payment Proof",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "payment_proof",
+                  "type": "file",
+                  "src": "",
+                  "description": "File gambar bukti transfer (jpeg/png/jpg, maks 2MB)"
+                }
+              ]
+            },
+            "url": "{{base_url}}/payments/1/upload-proof",
+            "description": "Mengunggah bukti pembayaran (rate limit 5/menit). Status berubah menjadi `waiting_verification`."
+          }
+        },
+        {
+          "name": "Get Payment Proof Image",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": "{{base_url}}/payments/1/proof-image",
+            "description": "Mengembalikan file gambar bukti pembayaran langsung (memerlukan Bearer Token: admin, pharmacist, atau pasien pemilik tagihan)."
+          }
+        },
+        {
+          "name": "Verify Payment (Admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"paid\"\n}"
+            },
+            "url": "{{base_url}}/payments/1/verify",
+            "description": "Verifikasi bukti transfer oleh admin (`status`: `paid` atau `failed`). Jika `paid`, notifikasi FCM dikirim ke pasien."
+          }
+        },
+        {
+          "name": "Cash Pay (Admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": "{{base_url}}/payments/1/cash-pay",
+            "description": "Mencatat pembayaran tunai langsung sebagai lunas (`paid`) dan mengirim notifikasi FCM ke pasien."
+          }
+        }
+      ]
+    },
+    {
+      "name": "11. Medicines & Pharmacy (Obat & Apotek)",
+      "item": [
+        {
+          "name": "List Medicines",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/medicines?search=paracetamol&page=1&per_page=20",
+              "host": ["{{base_url}}"],
+              "path": ["medicines"],
+              "query": [
+                { "key": "search", "value": "paracetamol", "disabled": true },
+                { "key": "page", "value": "1", "disabled": true },
+                { "key": "per_page", "value": "20", "disabled": true }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Medicine Detail",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": "{{base_url}}/medicines/1"
+          }
+        },
+        {
+          "name": "Create Medicine (Admin, Pharmacist)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Vitamin C 500mg\",\n  \"stock\": 100,\n  \"unit\": \"Strip\",\n  \"price\": 5000\n}"
+            },
+            "url": "{{base_url}}/medicines"
+          }
+        },
+        {
+          "name": "Update Medicine (Admin, Pharmacist)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"stock\": 150,\n  \"price\": 5500\n}"
+            },
+            "url": "{{base_url}}/medicines/1"
+          }
+        },
+        {
+          "name": "Delete Medicine (Admin, Pharmacist)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": "{{base_url}}/medicines/1"
+          }
+        },
+        {
+          "name": "Restore Medicine (Admin, Pharmacist)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": "{{base_url}}/medicines/1/restore"
+          }
+        },
+        {
+          "name": "List Pharmacy Queues (Admin, Pharmacist)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": "{{base_url}}/pharmacy/queues",
+            "description": "Menampilkan daftar resep dari pemeriksaan yang pembayarannya sudah `paid` dan belum diserahkan."
+          }
+        },
+        {
+          "name": "Call Patient at Pharmacy (Admin, Pharmacist)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": "{{base_url}}/pharmacy/queues/1/call",
+            "description": "Memanggil pasien ke loket apotek (mengirim notifikasi FCM ke pasien). Parameter `{id}` adalah `payment_id`."
+          }
+        },
+        {
+          "name": "Dispense Medicine (Admin, Pharmacist)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": "{{base_url}}/pharmacy/queues/1/dispense",
+            "description": "Menyerahkan obat resep ke pasien, mengurangi stok obat otomatis, menandai `dispensed_at`, dan mengirim notifikasi FCM. Parameter `{id}` adalah `payment_id`."
+          }
+        }
+      ]
+    }
+  ]
+}
