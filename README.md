@@ -56,8 +56,9 @@ Backend ini telah diintegrasikan secara penuh dengan 3 pilihan frontend:
 
 ---
 
-## Dokumentasi API & Postman
+## Dokumentasi API, ERD, & Postman
 
+- **Skema Database / ERD (Mermaid + Kamus Data):** [`ERD.md`](./ERD.md)
 - **Swagger UI Interaktif:** `http://nalaseva-api-v2.test/docs/api`
 - **OpenAPI 3.0 Spec (JSON):** `http://nalaseva-api-v2.test/api/openapi.json`
 - **Dokumentasi Markdown Lengkap:** [`docs/API_DOCS.md`](./docs/API_DOCS.md)
