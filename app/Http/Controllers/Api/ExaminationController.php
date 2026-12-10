@@ -27,7 +27,9 @@ class ExaminationController extends Controller
 
     public function index(Request $request)
     {
-        $query = Examination::with(['queue.polyclinic', 'queue.patient.user', 'doctor.user', 'payment', 'prescriptionItems.medicine']);
+        $query = ($request->boolean('only_trashed') && $request->user()?->role === 'admin')
+            ? Examination::onlyTrashed()->with(['queue.polyclinic', 'queue.patient.user', 'doctor.user', 'payment', 'prescriptionItems.medicine'])
+            : Examination::with(['queue.polyclinic', 'queue.patient.user', 'doctor.user', 'payment', 'prescriptionItems.medicine']);
         $user = $request->user();
 
         if ($user->role === 'patient') {

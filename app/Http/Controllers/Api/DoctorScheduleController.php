@@ -25,7 +25,9 @@ class DoctorScheduleController extends Controller
 
     public function index(Request $request)
     {
-        $query = DoctorSchedule::with(['doctor.user', 'doctor.polyclinic']);
+        $query = ($request->boolean('only_trashed') && $request->user()?->role === 'admin')
+            ? DoctorSchedule::onlyTrashed()->with(['doctor.user', 'doctor.polyclinic'])
+            : DoctorSchedule::with(['doctor.user', 'doctor.polyclinic']);
 
         if ($request->has('polyclinic_id')) {
             $query->whereHas('doctor', function ($q) use ($request) {

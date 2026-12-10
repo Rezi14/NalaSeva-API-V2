@@ -26,6 +26,10 @@ class QueueController extends Controller
     {
         $query = $this->queueService->getQueuesQuery($request->user());
 
+        if ($request->boolean('only_trashed') && $request->user()?->role === 'admin') {
+            $query->onlyTrashed();
+        }
+
         if ($request->filled('date')) {
             $query->whereDate('date', $request->date);
         }

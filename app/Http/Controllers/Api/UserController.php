@@ -17,7 +17,9 @@ class UserController extends Controller
     use ApiResponse;
 
     public function index(Request $request) {
-        $query = User::query();
+        $query = ($request->boolean('only_trashed') && $request->user()?->role === 'admin')
+            ? User::onlyTrashed()
+            : User::query();
 
         if ($request->filled('role')) {
             $query->where('role', $request->role);

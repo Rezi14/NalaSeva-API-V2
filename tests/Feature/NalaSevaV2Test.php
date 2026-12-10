@@ -348,4 +348,27 @@ class NalaSevaV2Test extends TestCase
 
         $this->artisan('queues:cancel-no-show')->assertSuccessful();
     }
+
+    public function test_only_trashed_query_works_for_authorized_roles_and_restores(): void
+    {
+        $admin = $this->createUserWithRole('admin');
+        $patient = $this->createUserWithRole('patient');
+        $poly = Polyclinic::create(['code' => 'MATA', 'name' => 'Poli Mata']);
+        $poly->delete();
+
+        // Patient tidak bisa melihat trashed
+        Sanctum::actingAs($patient);
+        $this->getJson('/api/polyclinics?only_trashed=1')
+            ->assertStatus(200)
+            ->assertJsonCount(0, 'data');
+
+        // Admin bisa melihat trashed dan restore
+        Sanctum::actingAs($admin);
+        $this->getJson('/api/polyclinics?only_trashed=1')
+            ->assertStatus(200)
+            ->assertJsonCount(1, 'data');
+
+        $this->postJson("/api/polyclinics/{$poly->id}/restore")->assertStatus(200);
+        $this->assertNull($poly->fresh()->deleted_at);
+    }
 }

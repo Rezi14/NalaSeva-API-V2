@@ -32,7 +32,17 @@
 - **Laporan Operasional, Audit Trail, & Dokumentasi Interaktif:**
   - Rekap kunjungan, pendapatan per metode bayar, dan top 10 obat (`GET /api/reports/summary`) serta **ekspor CSV** (`GET /api/reports/export`).
   - **Audit Trail (`activity_logs`)** yang mencatat aksi sensitif sistem (`GET /api/activity-logs`).
+  - Dukungan query `?only_trashed=1` (terproteksi role) di seluruh 8 modul *soft-delete* untuk menampilkan Tab Tempat Sampah & fitur *Restore* di frontend.
   - **Swagger UI Interaktif** di `/docs/api` dan spesifikasi **OpenAPI 3.0.3** di `/api/openapi.json`.
+
+---
+
+## Frontend Pendamping (100% Terintegrasi)
+
+Backend ini telah diintegrasikan secara penuh dengan 3 pilihan frontend:
+- **[NALASEVA-WEB](https://github.com/Rezi14/NALASEVA-WEB)** — Laravel 13 Blade + Tailwind CSS + Alpine.js
+- **[NALASEVA-VUE](https://github.com/Rezi14/NALASEVA-VUE)** — Vue 3 + TypeScript + Pinia SPA
+- **[NALASEVA-REACT](https://github.com/Rezi14/NALASEVA-REACT)** — React 19 + TypeScript + Context API SPA
 
 ---
 

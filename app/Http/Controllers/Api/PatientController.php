@@ -16,7 +16,9 @@ class PatientController extends Controller
 
     public function index(Request $request) {
         $user = $request->user();
-        $query = Patient::with('user');
+        $query = ($request->boolean('only_trashed') && $user?->role === 'admin')
+            ? Patient::onlyTrashed()->with(['user' => fn ($q) => $q->withTrashed()])
+            : Patient::with('user');
 
         if ($user->role === 'patient') {
             $query->where('user_id', $user->id);

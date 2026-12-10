@@ -15,9 +15,12 @@ class PolyclinicController extends Controller
 {
     use ApiResponse;
 
-    public function index()
+    public function index(Request $request)
     {
-        return $this->successResponse(PolyclinicResource::collection(Polyclinic::getAll()), 'Daftar poliklinik berhasil diambil');
+        $items = ($request->boolean('only_trashed') && $request->user()?->role === 'admin')
+            ? Polyclinic::onlyTrashed()->get()
+            : Polyclinic::getAll();
+        return $this->successResponse(PolyclinicResource::collection($items), 'Daftar poliklinik berhasil diambil');
     }
 
     public function store(StorePolyclinicRequest $request)

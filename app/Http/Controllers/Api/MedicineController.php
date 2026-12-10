@@ -19,7 +19,9 @@ class MedicineController extends Controller
 
     public function index(Request $request)
     {
-        $query = Medicine::query();
+        $query = ($request->boolean('only_trashed') && in_array($request->user()?->role, ['admin', 'pharmacist'], true))
+            ? Medicine::onlyTrashed()
+            : Medicine::query();
 
         if ($request->filled('search')) {
             $query->where('name', 'like', '%' . $request->search . '%');

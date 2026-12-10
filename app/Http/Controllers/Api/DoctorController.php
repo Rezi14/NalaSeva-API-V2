@@ -28,7 +28,9 @@ class DoctorController extends Controller
 
     public function index(Request $request)
     {
-        $query = Doctor::with(['user', 'polyclinic']);
+        $query = ($request->boolean('only_trashed') && $request->user()?->role === 'admin')
+            ? Doctor::onlyTrashed()->with(['user' => fn ($q) => $q->withTrashed(), 'polyclinic'])
+            : Doctor::with(['user', 'polyclinic']);
 
         if ($request->filled('polyclinic_id')) {
             $query->where('polyclinic_id', $request->polyclinic_id);
